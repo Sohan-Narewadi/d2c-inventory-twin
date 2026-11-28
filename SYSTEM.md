@@ -11,7 +11,7 @@ Four plain questions plus a moving cash cycle make the story clear without losin
 - Is not: a game, real bookkeeping software, or a server app.
 
 ## Architecture
-inputs → `Engine.compare` → `app.js` (state, working screens) → `room.js` (control room)
+inputs → `Engine.compare` → `app.js` (state) → `landing.js`, `room.js` (dashboard), `screens.js` (working screens)
 
 ## Key decisions
 1. The engine is pure and shared by screens, textbook checks and tests.

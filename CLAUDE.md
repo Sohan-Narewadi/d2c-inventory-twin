@@ -8,11 +8,11 @@ and accounts. For an entry-level finance reader and the examiner.
 
 ## Repo layout
 - `js/engine.js` pure accounting; `js/data.js` sample inputs
-- `js/room.js` control room; `js/app.js` state, tabs, working screens
+- `js/landing.js` home page; `js/room.js` dashboard; `js/screens.js` working screens; `js/app.js` state, tabs, input tables
 - `css/style.css`; `tests/` (node --test); `docs/superpowers/` specs and plans
 
 ## Stack
-Plain HTML, CSS, JavaScript; vendored Chart.js. No build, no dependencies: it must run offline and from disk.
+Plain HTML, CSS, JavaScript. No build, no dependencies: it must run offline and from disk.
 
 ## Commands
 ```bash
@@ -24,6 +24,7 @@ node --test                  # all tests
 1. Never commit to `main`; branch and open a PR. `main` likely feeds the live GitHub Pages site.
 2. No force-push of pushed branches. Never commit `.env`.
 3. Required working must stay reachable on screen. Why: the project is graded on it.
+   Course labels (module numbers, slide references) stay off the screen; the README holds the mapping.
 4. Report faithfully: say what failed or was not checked.
 
 ## Definition of done

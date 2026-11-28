@@ -21,10 +21,10 @@ the cash loop and each product. Pick a month or press Play, and switch the purch
 
 | # | Required scope | Tab | Syllabus |
 |---|---|---|---|
-| 1 | Order flow to inventory, debtor and creditor days and the Cash Conversion Cycle | **1 Order flow & CCC** | M5 purchase budget, M2 activity ratios, M1 CCC |
-| 2 | Landed cost sheet per SKU | **2 Landed cost sheet** | M3 cost elements, cost sheet, allocation / apportionment / absorption |
-| 3 | Cash budget and liquidity ratios | **3 Cash budget & ratios** | M5 cash budget, M1 journal → ledger → trial balance, M2 final accounts & ratios |
-| ★ | Demo: a bigger festive order looks cheaper per unit, but causes a cash crunch | **Festive twin** | all of the above |
+| 1 | Order flow to inventory, debtor and creditor days and the Cash Conversion Cycle | **Cash cycle** | M5 purchase budget, M2 activity ratios, M1 CCC |
+| 2 | Landed cost sheet per SKU | **Cost per item** | M3 cost elements, cost sheet, allocation / apportionment / absorption |
+| 3 | Cash budget and liquidity ratios | **Cash and accounts** | M5 cash budget, M1 journal → ledger → trial balance, M2 final accounts & ratios |
+| ★ | Demo: a bigger festive order looks cheaper per unit, but causes a cash crunch | **Festive plan** | all of the above |
 
 ### How the components link (output of one feeds the next)
 
@@ -47,7 +47,7 @@ Demand (sales budget) ──► Purchase budget = Sales + Desired closing − Op
 
 ## Accounting verification
 
-The **Textbook checks** tab recomputes these with the same engine functions the twin uses:
+The **Proof** tab recomputes these with the same engine functions the twin uses:
 
 | Case | Source | Result |
 |---|---|---|
@@ -84,7 +84,7 @@ No install or build. Either open the live link above, or:
 python -m http.server 8000      # then open http://localhost:8000
 ```
 
-Opening `index.html` directly from disk also works. Chart.js is bundled in `js/vendor/`, so the tool runs offline.
+Opening `index.html` directly from disk also works. There are no libraries, so the tool runs offline.
 
 Run the unit tests (Node 18+):
 
@@ -103,8 +103,8 @@ js/engine.js          pure accounting engine: landed cost, purchase budget, stoc
 js/data.js            sample scenario (StrideKart, FY 2026-27)
 js/landing.js         home page: particle cash loop, order game, how to use
 js/room.js            dashboard: stat tiles, money chart, product bubbles, cash gauge, cash loop
-js/app.js             UI: inputs with validation, tables showing working, charts
-js/vendor/            Chart.js 4.4.1 (MIT)
+js/screens.js         working screens: question cards, charts, what-if sliders
+js/app.js             state, navigation and the detailed input tables
 tests/                unit tests (node --test)
 ```
 
