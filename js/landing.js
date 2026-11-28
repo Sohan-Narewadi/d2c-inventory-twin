@@ -1,4 +1,4 @@
-/* Landing page: a particle swarm tells the cash loop, then an order game, then how to use the tool. */
+/* Landing page: live mini dashboard, the year in numbers, the particle cash loop, an order game, then the screens. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Landing = factory();
@@ -72,7 +72,7 @@
     });
   }
 
-  const COLORS = ['#37e0c2', '#4cc9ff', '#b18cff', '#ff9a4d'];
+  const COLORS = ['#5d9420', '#5562bd', '#d98a0b', '#c2456a'];
   const SCENES = ['ring', 'rupee', 'shoe', 'bag', 'glass', 'loop'];
   const TINT = { rupee: 0, shoe: 1, bag: 2, glass: 3 };
 
@@ -81,6 +81,7 @@
   let raf = 0;
   let observer = null;
   let cleanup = [];
+  let preview = 0;
   const still = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function swarm(canvas, labels, core) {
@@ -142,9 +143,8 @@
     function frame(t) {
       const calm = still();
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = calm ? '#070915' : 'rgba(7, 9, 21, 0.32)';
+      ctx.fillStyle = calm ? '#e9ece2' : 'rgba(233, 236, 226, 0.55)';
       ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
       const buckets = [[], [], [], []];
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
@@ -167,7 +167,7 @@
       }
       buckets.forEach((list, c) => {
         ctx.fillStyle = COLORS[c];
-        for (const d of list) ctx.fillRect(d.x, d.y, 1.4 + d.k * 1.6, 1.4 + d.k * 1.6);
+        for (const d of list) ctx.fillRect(d.x, d.y, 1.8 + d.k * 1.8, 1.8 + d.k * 1.8);
       });
       if (scene === 'ring' && !calm) {
         const u = (t * 0.00009) % 1;
@@ -179,7 +179,7 @@
         ctx.shadowBlur = 30;
         ctx.beginPath(); ctx.arc(x, y, 17, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = '#070915';
+        ctx.fillStyle = '#fff';
         ctx.font = '800 21px system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -222,26 +222,54 @@
     return (next) => { scene = next; if (still()) frame(0); };
   }
 
+  const OPEN = '<a class="lp-cta" href="#room">Open the dashboard</a>';
+
   function build({ input, res, E, short, esc }) {
     const T = res.ccc.textbook;
     const days = (x) => (x === null || !isFinite(x) ? '?' : Math.round(x));
     const one = (x) => (x === null || !isFinite(x) ? '?' : x.toFixed(1));
     const sku = res.skuRuns[0].sku;
-    const open = '<a class="lp-cta" href="#room">Open the dashboard</a>';
+    const sheets = E.costSheets(input).sheets.slice(0, 3);
+    const twin = E.compare(input);
+    const passed = res.checks.filter((c) => c.ok).length;
+    const story = (title, stat, text) => `<h3>${title}</h3><p class="lp-stat">${stat}</p><p>${text}</p>`;
     const chapters = [
-      ['ring', `<p class="lp-kicker">StrideKart sells sneakers and hoodies</p><h2>Where did the money go?</h2>
-        <p>Follow one rupee around the cash loop of a sneaker brand, then run it yourself.</p>
-        <div class="lp-actions">${open}<button type="button" class="lp-ghost" data-go="1">Follow a rupee</button></div>`],
-      ['rupee', `<h3>It starts as cash</h3><p class="lp-stat">${short(input.opening.cash)}</p><p>in the bank on 1 April. Cash pays for everything, but sitting still it earns nothing.</p>`],
-      ['shoe', `<h3>Cash becomes sneakers</h3><p class="lp-stat">${days(T.dio)} days</p><p>is how long stock waits on the shelf. ${short(res.totals.purchases)} of goods bought this year.</p>`],
-      ['bag', `<h3>Someone buys a pair</h3><p class="lp-stat">${short(sku.sellPrice)}</p><p>for one ${esc(sku.name)}. Across all products, ${short(res.totals.sales)} of sales in a year.</p>`],
-      ['glass', `<h3>Sold is not the same as paid</h3><p class="lp-stat">${days(T.dso)} days</p><p>until the money lands. Shops and marketplaces pay later.</p>`],
-      ['loop', `<h3>Then it goes round again</h3><p class="lp-stat">${days(T.ccc)} days</p><p>That is the Cash Conversion Cycle: days on the shelf (${one(T.dio)}) plus days waiting (${one(T.dso)}), minus the days suppliers wait for us (${one(T.dpo)}). It comes to ${one(T.ccc)}, before rounding each part.</p>`],
+      ['ring', `<h2>One loop runs the whole brand.</h2><p>Cash buys stock, stock gets sold, the money comes back. Scroll to follow it.</p>`],
+      ['rupee', story('It starts as cash', short(input.opening.cash), 'in the bank on 1 April. Cash pays for everything, but sitting still it earns nothing.')],
+      ['shoe', story('Cash becomes sneakers', `${days(T.dio)} days`, `is how long stock waits on the shelf. ${short(res.totals.purchases)} of goods bought this year.`)],
+      ['bag', story('Someone buys a pair', short(sku.sellPrice), `for one ${esc(sku.name)}. Across all products, ${short(res.totals.sales)} of sales in a year.`)],
+      ['glass', story('Sold is not the same as paid', `${days(T.dso)} days`, 'until the money lands. Shops and marketplaces pay later.')],
+      ['loop', story('Then it goes round again', `${days(T.ccc)} days`, `Cash Conversion Cycle: shelf days (${one(T.dio)}) plus waiting days (${one(T.dso)}), minus supplier days (${one(T.dpo)}). It comes to ${one(T.ccc)} before rounding each part.`)],
     ];
     const lever = (name, title, options) => `<fieldset><legend>${title}</legend>${options.map(([v, l], i) => `<label><input type="radio" name="${name}" value="${v}" ${i === 0 ? 'checked' : ''}><span>${l}</span></label>`).join('')}</fieldset>`;
+    const figure = (value, label) => `<div><b>${value}</b><span>${label}</span></div>`;
 
     host.innerHTML = `<div class="lp">
-      <div class="lp-top"><span class="lp-brand">D2C Inventory Twin</span>${open}</div>
+      <div class="lp-top"><span class="lp-brand"><i></i>D2C Inventory Twin</span>
+        <nav aria-label="On this page"><button type="button" data-to=".lp-story">Cash loop</button><button type="button" data-to=".lp-game">Order game</button><button type="button" data-to=".lp-inside">What is inside</button></nav>${OPEN}</div>
+
+      <header class="lp-hero">
+        <div class="lp-pitch">
+          <p class="lp-kicker">Sample brand: StrideKart (fictional)</p>
+          <h1>Know where your money is.</h1>
+          <p>Stock, cash, profit and borrowing for a sneaker brand, one month at a time.</p>
+          <div class="lp-actions">${OPEN}<button type="button" class="lp-ghost" data-to=".lp-story">See the cash loop</button></div>
+        </div>
+        <div class="lp-preview tile">
+          <div class="tile-head"><h3 data-p-title></h3><span class="pill" data-p-status></span></div>
+          <div class="lp-mini">${['Sales', 'Money in stock', 'Cash in bank'].map((l) => `<div><span class="lbl">${l}</span><b></b></div>`).join('')}</div>
+          <div class="lp-bars" role="group" aria-label="Sales by month. Pick a month.">${E.MONTHS.map((m, i) => `<button type="button" data-p="${i}" aria-label="${m}"><i></i><span>${m[0]}</span></button>`).join('')}</div>
+          <p class="lp-borrow"><span data-p-borrow></span><span class="meter"><i></i></span></p>
+        </div>
+      </header>
+
+      <section class="lp-band" aria-label="The year in numbers">
+        ${figure(short(res.totals.sales), 'sales in the year')}
+        ${figure(short(res.totals.netProfit), 'net profit')}
+        ${figure(`${one(T.ccc)} days`, 'cash conversion cycle')}
+        ${figure(short(res.totals.peakOD), 'most borrowed at once')}
+      </section>
+
       <section class="lp-story">
         <div class="lp-stage">
           <canvas aria-hidden="true"></canvas>
@@ -254,14 +282,14 @@
 
       <section class="lp-game">
         <h2>Can you afford the festive order?</h2>
-        <p>Buying early in bulk is cheaper. Find a plan that earns extra profit without borrowing more than the bank allows (${short(input.global.odLimit)}).</p>
+        <p>Buying early in bulk is cheaper. Earn extra profit without borrowing more than the bank allows (${short(input.global.odLimit)}).</p>
         <div class="lp-board">
-          <div class="lp-levers">
+          <div class="lp-levers tile">
             ${lever('buy', 'Place the big order in', [['4', 'August'], ['5', 'September'], ['6', 'October']])}
             ${lever('cover', 'Buy enough to last until', [['8', 'December'], ['7', 'November']])}
             ${lever('terms', 'Pay the shoe supplier', [['usual', 'The usual way'], ['long', 'Later, over 60 days']])}
           </div>
-          <div class="lp-result" aria-live="polite">
+          <div class="lp-result tile" aria-live="polite">
             <p class="lp-verdict"></p>
             <div class="lp-figures"><div><b data-extra></b><span>extra profit compared with buying monthly</span></div><div><b data-peak></b><span>most we have to borrow</span></div></div>
             <div class="lp-od" role="img"><div class="lp-limit"><span>bank limit</span></div>${E.MONTHS.map((m) => `<div><i></i><span>${m}</span></div>`).join('')}</div>
@@ -270,15 +298,48 @@
         </div>
       </section>
 
-      <section class="lp-how">
-        <h2>Now run the company</h2>
-        <a href="#room"><b>Move through the year</b><span>Pick a month or press Play. Sales, stock, profit and cash move together.</span></a>
-        <a href="#twin"><b>Compare the two plans</b><span>Buy monthly against the festive bulk buy, side by side.</span></a>
-        <a href="#cash"><b>Check the accounting</b><span>Cash budget, journal, ledger, trial balance, final accounts and ratios.</span></a>
-        <a href="#inputs"><b>Change the business</b><span>Prices, demand, payment terms. Everything recalculates.</span></a>
-        <div class="lp-actions">${open}</div>
+      <section class="lp-inside">
+        <h2>Then open the working.</h2>
+        <div class="lp-bento">
+          <a class="tile wide" href="#flow"><h3>Order flow and cash cycle</h3><b class="lp-big">${one(T.ccc)} days</b>
+            <span class="lp-chain"><i>Stock ${one(T.dio)}</i><i>+ Waiting ${one(T.dso)}</i><i>- Suppliers ${one(T.dpo)}</i></span></a>
+          <a class="tile wide" href="#cost"><h3>Cost of every item</h3>${sheets.map((s) => `<span class="lp-line">${esc(s.sku.name)}<em class="pill ${s.profit < 0 ? 'over' : 'safe'}">${s.profit < 0 ? 'loses' : 'earns'} ${short(Math.abs(s.profit))}</em></span>`).join('')}</a>
+          <a class="tile" href="#cash"><h3>Books and ratios</h3><b class="lp-big">${passed} of ${res.checks.length}</b><span>accounting checks pass, from journal to balance sheet.</span></a>
+          <a class="tile" href="#twin"><h3>Festive twin</h3><b class="lp-big">${short(twin.bulk.totals.peakOD)}</b><span>borrowing needed if the brand buys festive stock in bulk.</span></a>
+          <a class="tile accent" href="#inputs"><h3>Your numbers</h3><b class="lp-big">Change them</b><span>Prices, demand and payment terms. Everything recalculates.</span></a>
+        </div>
+        <div class="lp-end"><h2>See this month.</h2>${OPEN}</div>
       </section>
     </div>`;
+    host.querySelectorAll('[data-to]').forEach((b) => {
+      b.onclick = () => host.querySelector(b.dataset.to).scrollIntoView({ behavior: still() ? 'auto' : 'smooth' });
+    });
+  }
+
+  // The hero is a small working copy of the dashboard. It steps through the year until someone picks a month.
+  function wirePreview({ input, res, E, short }) {
+    const box = host.querySelector('.lp-preview');
+    const top = Math.max(1, ...res.monthly.sales);
+    const label = { safe: 'Safe', borrowing: 'Borrowing', over: 'Over the limit' };
+    let m = 6;
+    const show = () => {
+      const v = window.Room.monthView(res, m, input.global.odLimit);
+      box.querySelector('[data-p-title]').textContent = `${E.MONTHS[m]} at a glance`;
+      const status = box.querySelector('[data-p-status]');
+      status.textContent = label[v.status];
+      status.className = `pill ${v.status}`;
+      [v.sales, v.stockValue, v.cash].forEach((x, i) => { box.querySelectorAll('.lp-mini b')[i].textContent = short(x); });
+      box.querySelectorAll('[data-p]').forEach((b, i) => {
+        b.setAttribute('aria-pressed', i === m);
+        b.querySelector('i').style.height = `${(res.monthly.sales[i] / top) * 100}%`;
+      });
+      box.querySelector('[data-p-borrow]').textContent = `Borrowed ${short(v.od)} of ${short(input.global.odLimit)}`;
+      const limit = input.global.odLimit;
+      box.querySelector('.meter i').style.width = `${Math.min(100, limit > 0 ? (v.od / limit) * 100 : v.od > 0.5 ? 100 : 0)}%`;
+    };
+    box.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { clearInterval(preview); m = +b.dataset.p; show(); }; });
+    show();
+    if (!still()) preview = setInterval(() => { m = (m + 1) % 12; show(); }, 1600);
   }
 
   function wireStory() {
@@ -339,6 +400,7 @@
 
   function stop() {
     cancelAnimationFrame(raf);
+    clearInterval(preview);
     if (observer) observer.disconnect();
     cleanup.forEach((f) => f());
     cleanup = [];
@@ -351,6 +413,7 @@
     stop();
     host = el;
     build(options);
+    wirePreview(options);
     wireStory();
     wireGame(options);
   }

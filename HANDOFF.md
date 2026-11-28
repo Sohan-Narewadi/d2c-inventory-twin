@@ -2,10 +2,10 @@
 
 **Status:** control room redesign built on `feat/control-room`, awaiting review and merge.
 **Last updated:** 2026-11-29
-**Owner feedback:** the landing page is a draft to keep; it should later feel more like a finance and brand-analysis product.
+**Owner feedback:** wanted the landing page in the dashboard style, like a brand-analytics product. Rebuilt; awaiting reaction. The dark draft is at commit f6a693e.
 
 ## Current state
-Landing page (draft) is the home screen, then a light sage dashboard with sidebar and restyled working screens.
+Light landing page is the home screen, then a light sage dashboard with sidebar and restyled working screens.
 `node --test`: 19 pass. Landing checked in headless Chrome (desktop, 390px, reduced motion): no console errors.
 The Playwright test window throttles to 1 fps on any repaint, so use headless Chrome for animation checks.
 Not verified: other browsers, a real phone, printing, screen reader.

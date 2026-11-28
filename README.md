@@ -11,8 +11,8 @@ cash budget, double-entry books, final accounts and liquidity ratios. Every figu
 
 ## Start here
 
-The **home page** tells the cash cycle as a scroll story, then gives an order game: find a festive buying plan that
-earns more without breaking the overdraft limit.
+The **home page** shows a live mini dashboard, the year in four numbers, the cash cycle as a scroll story, an order
+game (find a festive buying plan that earns more without breaking the overdraft limit) and a card for each screen.
 
 The **Dashboard** shows any month at a glance: sales, profit, money in stock, cash, borrowing against the bank limit,
 the cash loop and each product. Pick a month or press Play, and switch the purchase plan at the top. The tabs under "Show the working" hold the accounting.
