@@ -4,8 +4,9 @@
 **Last updated:** 2026-11-29
 
 ## Current state
-Control room is the home screen; working screens restyled. `node --test`: 16 pass. Checked in Chromium via Playwright:
-both plans, play, all tabs, invalid input, zero limit, dark and light, 390px width; no console messages.
+Landing page (scroll story and order game) is the home screen, then the control room and restyled working screens.
+`node --test`: 18 pass. Landing checked in headless Chrome (desktop, 390px, reduced motion): no console errors.
+The Playwright test window throttles to 1 fps on any repaint, so use headless Chrome for animation checks.
 Not verified: other browsers, a real phone, printing, screen reader.
 
 ## Next actions

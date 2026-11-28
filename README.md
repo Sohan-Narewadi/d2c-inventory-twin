@@ -11,6 +11,9 @@ cash budget, double-entry books, final accounts and liquidity ratios. Every figu
 
 ## Start here
 
+The **home page** tells the cash cycle as a scroll story, then gives an order game: find a festive buying plan that
+earns more without breaking the overdraft limit.
+
 The **Control room** answers four questions for any month: how much stock we have, how much money is stuck in it, how
 much profit we are making, and whether we have enough cash. Move the month slider or press Play, and switch the purchase
 plan at the top. The tabs under "Show the working" hold the accounting.
@@ -99,6 +102,7 @@ js/engine.js          pure accounting engine: landed cost, purchase budget, stoc
                       debtors/creditors, CCC, cash budget, journal, ledger, trial balance,
                       final accounts, ratios, verification cases (runs in browser and Node)
 js/data.js            sample scenario (StrideKart, FY 2026-27)
+js/landing.js         home page: particle cash loop, order game, how to use
 js/room.js            control room: four questions, cash cycle, shelves, year strip
 js/app.js             UI: inputs with validation, tables showing working, charts
 js/vendor/            Chart.js 4.4.1 (MIT)

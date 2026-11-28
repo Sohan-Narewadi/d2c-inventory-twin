@@ -27,6 +27,7 @@
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#home" data-tab="home">Home</a>
     <a href="#room" data-tab="room">Control room</a>
     <span class="group">Show the working</span>
     <a href="#flow" data-tab="flow"><b>1</b> Order flow &amp; CCC</a>
@@ -41,7 +42,8 @@
   <div id="warnBanner" class="banner warn" hidden></div>
 
   <main>
-    <section id="tab-room" class="tab"></section>
+    <section id="tab-home" class="tab"></section>
+    <section id="tab-room" class="tab" hidden></section>
     <section id="tab-inputs" class="tab" hidden></section>
     <section id="tab-flow" class="tab" hidden></section>
     <section id="tab-cost" class="tab" hidden></section>
@@ -58,6 +60,7 @@
   <script src="js/engine.js"></script>
   <script src="js/data.js"></script>
   <script src="js/room.js"></script>
+  <script src="js/landing.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

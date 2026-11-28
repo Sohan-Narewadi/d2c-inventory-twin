@@ -12,7 +12,7 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   let input = loadInput();
   let plan = 'base';
-  let tab = 'room';
+  let tab = 'home';
   let R = null;                 // { val, cmp, cs }
   let inputsRendered = false;
   let resetArmed = false;
@@ -101,14 +101,18 @@
 
   /* ---------------- tabs ---------------- */
   function showTab(name) {
-    if (!document.getElementById(`tab-${name}`)) name = 'room';
+    if (!document.getElementById(`tab-${name}`)) name = 'home';
     tab = name;
+    document.body.classList.toggle('on-home', name === 'home');
+    window.scrollTo(0, 0);
     document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== `tab-${name}`; });
     document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
     renderCurrent();
   }
   function renderCurrent() {
+    if (tab !== 'home') window.Landing.stop();
     if (tab !== 'room' || !R || !R.cmp || !R.val.ok) window.Room.stop();
+    if (tab === 'home') { renderHome(); return; }
     if (tab === 'inputs') { if (!inputsRendered) renderInputs(); return; }
     const host = document.getElementById(`tab-${tab}`);
     if (!R || !R.cmp || (tab === 'room' && !R.val.ok)) {
@@ -116,6 +120,12 @@
       return;
     }
     ({ room: renderRoom, flow: renderFlow, cost: renderCost, cash: renderCash, twin: renderTwin, checks: renderChecks })[tab]();
+  }
+
+  function renderHome() {
+    const ok = R && R.cmp && R.val.ok;
+    const data = ok ? input : window.SAMPLE_INPUT;
+    window.Landing.render(document.getElementById('tab-home'), { input: data, res: ok ? R.cmp.base : E.compare(data).base, E, short, esc });
   }
 
   function renderRoom() {
@@ -921,10 +931,10 @@
 
   window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
-  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => renderCurrent());
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (tab !== 'home') renderCurrent(); });
 
   /* ---------------- boot ---------------- */
   recompute();
   updateHeader();
-  showTab(location.hash.slice(1) || 'room');
+  showTab(location.hash.slice(1) || 'home');
 })();
