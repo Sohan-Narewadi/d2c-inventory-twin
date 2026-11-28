@@ -35,9 +35,20 @@ test('kindOf: unknown product is a box', () => {
   assert.strictEqual(Room.kindOf('Steel flask'), 'box');
 });
 
-test('ringArcs: fractions of the operating cycle', () => {
-  assert.deepStrictEqual(Room.ringArcs({ dio: 20, dso: 30, dpo: 40 }),
-    { stock: [0, 0.4], collect: [0.4, 1], supplier: [0, 0.8], gap: [0.8, 1] });
-  assert.strictEqual(Room.ringArcs({ dio: 10, dso: 10, dpo: 40 }).gap, null);
-  assert.strictEqual(Room.ringArcs({ dio: null, dso: 30, dpo: 40 }), null);
+test('monthView: product rows add up to the engine totals', () => {
+  for (const m of [0, 6, 11]) {
+    const v = Room.monthView(cmp.base, m, LIMIT);
+    near(v.products.reduce((s, p) => s + p.sales, 0), cmp.base.monthly.sales[m]);
+    near(v.products.reduce((s, p) => s + p.stockValue, 0), v.stockValue);
+    near(v.products.reduce((s, p) => s + p.salesToDate, 0), cmp.base.monthly.sales.slice(0, m + 1).reduce((s, x) => s + x, 0));
+  }
+});
+
+test('packCircles: circles never overlap, including zero sizes', () => {
+  const radii = [50, 40, 40, 22, 0];
+  const c = Room.packCircles(radii);
+  assert.strictEqual(c.length, radii.length);
+  c.forEach((p, i) => c.slice(i + 1).forEach((q, j) => {
+    if (radii[i] && radii[i + 1 + j]) assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= radii[i] + radii[i + 1 + j] - 0.01);
+  }));
 });

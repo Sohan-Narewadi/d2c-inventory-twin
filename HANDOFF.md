@@ -2,10 +2,11 @@
 
 **Status:** control room redesign built on `feat/control-room`, awaiting review and merge.
 **Last updated:** 2026-11-29
+**Owner feedback:** the landing page is a draft to keep; it should later feel more like a finance and brand-analysis product.
 
 ## Current state
-Landing page (scroll story and order game) is the home screen, then the control room and restyled working screens.
-`node --test`: 18 pass. Landing checked in headless Chrome (desktop, 390px, reduced motion): no console errors.
+Landing page (draft) is the home screen, then a light sage dashboard with sidebar and restyled working screens.
+`node --test`: 19 pass. Landing checked in headless Chrome (desktop, 390px, reduced motion): no console errors.
 The Playwright test window throttles to 1 fps on any repaint, so use headless Chrome for animation checks.
 Not verified: other browsers, a real phone, printing, screen reader.
 

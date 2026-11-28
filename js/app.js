@@ -131,7 +131,7 @@
   function renderRoom() {
     window.Room.render(document.getElementById('tab-room'), {
       res: cur(), plan, odLimit: input.global.odLimit, baseCcc: R.cmp.base.ccc.textbook.ccc,
-      company: input.company.name, short, esc,
+      company: input.company.name, sheets: R.cs.sheets, short, esc,
     });
   }
 

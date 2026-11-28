@@ -227,7 +227,7 @@
     const days = (x) => (x === null || !isFinite(x) ? '?' : Math.round(x));
     const one = (x) => (x === null || !isFinite(x) ? '?' : x.toFixed(1));
     const sku = res.skuRuns[0].sku;
-    const open = '<a class="lp-cta" href="#room">Open the control room</a>';
+    const open = '<a class="lp-cta" href="#room">Open the dashboard</a>';
     const chapters = [
       ['ring', `<p class="lp-kicker">StrideKart sells sneakers and hoodies</p><h2>Where did the money go?</h2>
         <p>Follow one rupee around the cash loop of a sneaker brand, then run it yourself.</p>
@@ -272,7 +272,7 @@
 
       <section class="lp-how">
         <h2>Now run the company</h2>
-        <a href="#room"><b>Move through the year</b><span>Drag the month or press Play. Stock, profit and cash move together.</span></a>
+        <a href="#room"><b>Move through the year</b><span>Pick a month or press Play. Sales, stock, profit and cash move together.</span></a>
         <a href="#twin"><b>Compare the two plans</b><span>Buy monthly against the festive bulk buy, side by side.</span></a>
         <a href="#cash"><b>Check the accounting</b><span>Cash budget, journal, ledger, trial balance, final accounts and ratios.</span></a>
         <a href="#inputs"><b>Change the business</b><span>Prices, demand, payment terms. Everything recalculates.</span></a>
