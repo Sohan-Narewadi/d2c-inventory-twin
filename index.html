@@ -27,20 +27,21 @@
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Sections">
-    <a href="#dashboard" data-tab="dashboard">Dashboard</a>
-    <a href="#inputs" data-tab="inputs">Inputs</a>
+    <a href="#room" data-tab="room">Control room</a>
+    <span class="group">Show the working</span>
     <a href="#flow" data-tab="flow"><b>1</b> Order flow &amp; CCC</a>
     <a href="#cost" data-tab="cost"><b>2</b> Landed cost sheet</a>
     <a href="#cash" data-tab="cash"><b>3</b> Cash budget &amp; ratios</a>
     <a href="#twin" data-tab="twin">Festive twin</a>
     <a href="#checks" data-tab="checks">Textbook checks</a>
+    <a href="#inputs" data-tab="inputs" class="push">Inputs</a>
   </nav>
 
   <div id="errorBanner" class="banner bad" hidden></div>
   <div id="warnBanner" class="banner warn" hidden></div>
 
   <main>
-    <section id="tab-dashboard" class="tab"></section>
+    <section id="tab-room" class="tab"></section>
     <section id="tab-inputs" class="tab" hidden></section>
     <section id="tab-flow" class="tab" hidden></section>
     <section id="tab-cost" class="tab" hidden></section>
@@ -56,6 +57,7 @@
   <script src="js/vendor/chart.umd.min.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/room.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

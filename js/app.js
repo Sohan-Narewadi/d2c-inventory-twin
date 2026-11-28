@@ -12,12 +12,12 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   let input = loadInput();
   let plan = 'base';
-  let tab = 'dashboard';
+  let tab = 'room';
   let R = null;                 // { val, cmp, cs }
   let inputsRendered = false;
   let resetArmed = false;
   const charts = {};
-  const ui = { flowSku: 0, costSku: 0, ledgerAcct: 'Bank', journalMonth: 'all' };
+  const ui = { flowSku: 0, costSku: 0, ledgerAcct: 'Bank', journalMonth: 'all', open: new Set() };
 
   function loadInput() {
     try {
@@ -101,111 +101,27 @@
 
   /* ---------------- tabs ---------------- */
   function showTab(name) {
-    if (!document.getElementById(`tab-${name}`)) name = 'dashboard';
+    if (!document.getElementById(`tab-${name}`)) name = 'room';
     tab = name;
     document.querySelectorAll('.tab').forEach((s) => { s.hidden = s.id !== `tab-${name}`; });
     document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
     renderCurrent();
   }
   function renderCurrent() {
+    if (tab !== 'room' || !R || !R.cmp || !R.val.ok) window.Room.stop();
     if (tab === 'inputs') { if (!inputsRendered) renderInputs(); return; }
     const host = document.getElementById(`tab-${tab}`);
-    if (!R || !R.cmp) {
+    if (!R || !R.cmp || (tab === 'room' && !R.val.ok)) {
       host.innerHTML = '<div class="card"><h3>Results paused</h3><p class="muted">Some inputs are invalid. Open the <a href="#inputs">Inputs</a> tab and fix the items listed in the red box above.</p></div>';
       return;
     }
-    ({ dashboard: renderDashboard, flow: renderFlow, cost: renderCost, cash: renderCash, twin: renderTwin, checks: renderChecks })[tab]();
+    ({ room: renderRoom, flow: renderFlow, cost: renderCost, cash: renderCash, twin: renderTwin, checks: renderChecks })[tab]();
   }
 
-  /* =================================================================
-     DASHBOARD
-     ================================================================= */
-  function renderDashboard() {
-    const res = cur();
-    const t = res.totals;
-    const c = res.ccc.textbook;
-    const cm = res.ccc.monthlyAvg;
-    const L = res.liquidity;
-    const lim = input.global.odLimit;
-    const cs = R.cs.sheets;
-    const best = cs.reduce((a, b) => (b.profitPct > a.profitPct ? b : a));
-    const worst = cs.reduce((a, b) => (b.profitPct < a.profitPct ? b : a));
-    const cmp = R.cmp;
-    const host = document.getElementById('tab-dashboard');
-    host.innerHTML = `
-      <div class="section-head">
-        <div><h2>Dashboard</h2><p class="muted">${esc(input.company.name)} · ${esc(input.company.period)} · showing ${pill(plan)}</p></div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="k">Sales for the year</div><div class="v">${short(t.sales)}</div><div class="d">${inr(sum(res.skuRuns.map((r) => sum(r.rows.map((x) => x.soldU)))))} units</div></div>
-        <div class="kpi"><div class="k">Gross profit</div><div class="v">${short(t.grossProfit)}</div><div class="d">${num(L.grossMarginPct, 1)}% gross margin</div></div>
-        <div class="kpi"><div class="k">Net profit</div><div class="v ${t.netProfit < 0 ? 'bad-t' : ''}">${short(t.netProfit)}</div><div class="d">${num(L.netMarginPct, 1)}% net margin</div></div>
-        <div class="kpi"><div class="k">Cash Conversion Cycle</div><div class="v">${num(c.ccc, 1)} days</div><div class="d">${num(cm.ccc, 1)} days on monthly averages</div></div>
-        <div class="kpi"><div class="k">Inventory turnover</div><div class="v">${num(c.itr, 2)}×</div><div class="d">${num(c.dio, 1)} days of stock</div></div>
-        <div class="kpi"><div class="k">Current ratio (31 Mar)</div><div class="v tone-${L.band.tone}">${L.currentRatio === null ? '—' : num(L.currentRatio, 2)}</div><div class="d">${esc(L.band.text)}</div></div>
-        <div class="kpi"><div class="k">Peak overdraft</div><div class="v ${t.peakOD > lim ? 'bad-t' : ''}">${short(t.peakOD)}</div><div class="d">limit ${short(lim)}${t.peakOD > 0.5 ? ` · peak in ${M[t.peakODMonth]}` : ''}</div></div>
-        <div class="kpi"><div class="k">Closing cash (31 Mar)</div><div class="v">${short(res.monthly.cash[11])}</div><div class="d">min. balance ${short(input.global.minCash)}</div></div>
-      </div>
-
-      <div class="card">
-        <h3>How the three components feed each other</h3>
-        <div class="pipeline">
-          <div class="stage">
-            <h4><span class="n">1</span>Order flow → CCC</h4>
-            <ul>
-              <li>Purchase budget: ${inr(sum(res.monthly.purchases))} worth of stock bought at landed cost</li>
-              <li>Inventory ${num(c.dio, 1)} d + Debtors ${num(c.dso, 1)} d − Creditors ${num(c.dpo, 1)} d</li>
-              <li><b>CCC = ${num(c.ccc, 1)} days</b></li>
-            </ul>
-            <div class="mods">M1 CCC · M2 activity ratios · M5 purchase budget</div>
-          </div>
-          <div class="stage">
-            <h4><span class="n">2</span>Landed cost sheet</h4>
-            <ul>
-              <li>${esc(cs[0].sku.code)} landed cost ${rs(cs[0].lc.landed, 2)} per unit</li>
-              <li>Best: ${esc(best.sku.code)} ${num(best.profitPct, 1)}% profit on price</li>
-              <li>Weakest: ${esc(worst.sku.code)} ${num(worst.profitPct, 1)}% after full overheads</li>
-            </ul>
-            <div class="mods">M3 cost sheet · allocation &amp; apportionment</div>
-          </div>
-          <div class="stage">
-            <h4><span class="n">3</span>Cash budget → ratios</h4>
-            <ul>
-              <li>Lowest cash before financing: ${short(t.lowestBeforeFinancing)} in ${M[t.lowestMonth]}</li>
-              <li>Overdraft months: ${t.monthsInOD}${t.monthsOverLimit.length ? ` · <span class="bad-t">over limit in ${t.monthsOverLimit.map((m) => M[m]).join(', ')}</span>` : ''}</li>
-              <li>Current ratio ${num(L.currentRatio, 2)} · Quick ratio ${num(L.quickRatio, 2)}</li>
-            </ul>
-            <div class="mods">M5 cash budget · M1 journal · M2 final accounts &amp; ratios</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid two">
-        <div class="card">
-          <h3>Sales, net profit and net cash position by month</h3>
-          <div class="chart-box"><canvas id="ch-dash"></canvas></div>
-          <p class="small muted">Net cash position = closing cash − overdraft. It dips when stock is paid for before festive sales are collected.</p>
-        </div>
-        <div class="card">
-          <h3>Integrity checks ${pill(plan)}</h3>
-          ${res.checks.map((k) => `<div class="check"><span class="ic ${k.ok ? 'ok' : 'no'}">${k.ok ? '✓' : '✗'}</span><div><div>${esc(k.label)}</div><div class="small muted">${esc(k.detail)}</div></div></div>`).join('')}
-          <div class="insight">
-            <b>Festive twin:</b> buying Oct–Dec stock in ${M[input.festive.buyMonth]} saves ${short(cmp.purchaseSaving)} on purchase cost,
-            but the overdraft peaks at ${short(cmp.bulk.totals.peakOD)} against a ${short(lim)} limit.
-            <a href="#twin">See the comparison →</a>
-          </div>
-        </div>
-      </div>`;
-    chart('ch-dash', {
-      data: {
-        labels: M,
-        datasets: [
-          { type: 'bar', label: 'Sales', data: res.monthly.sales, backgroundColor: css('--base') + '99', order: 2 },
-          { type: 'bar', label: 'Net profit', data: res.monthly.netProfit, backgroundColor: css('--good') + 'cc', order: 2 },
-          { type: 'line', label: 'Net cash position', data: res.monthly.cash.map((x, m) => x - res.monthly.od[m]), borderColor: css('--bulk'), backgroundColor: css('--bulk'), tension: 0.25, order: 1 },
-        ],
-      },
-      options: { scales: { y: { ticks: lakhTicks } }, plugins: { tooltip: tooltipINR } },
+  function renderRoom() {
+    window.Room.render(document.getElementById('tab-room'), {
+      res: cur(), plan, odLimit: input.global.odLimit, baseCcc: R.cmp.base.ccc.textbook.ccc,
+      company: input.company.name, short, esc,
     });
   }
 
@@ -388,6 +304,8 @@
         <p class="muted">Purchase orders come from the purchase budget; sales orders come from demand. ${pill(plan)}</p></div>
       </div>
 
+      <p class="takeaway">In one line: our cash is locked up for about <b>${num(T.ccc, 0)} days</b> between paying for stock and getting paid for it.</p>
+
       <div class="card">
         <div class="section-head"><h3>Purchase budget and stock ledger (weighted-average cost)</h3>
           <div class="toolbar"><label class="small muted" for="selFlowSku">SKU</label>
@@ -537,6 +455,8 @@
           <select id="selCostSku">${cs.sheets.map((x, k) => `<option value="${k}" ${k === i ? 'selected' : ''}>${esc(x.sku.code)} — ${esc(x.sku.name)}</option>`).join('')}</select></div>
       </div>
 
+      <p class="takeaway">In one line: one <b>${esc(sku.name)}</b> sells for <b>${rs(sku.sellPrice)}</b>, costs <b>${rs(s.costOfSales)}</b> all in, and ${s.profit >= 0 ? 'earns' : 'loses'} <b class="${s.profit >= 0 ? 'good' : 'bad-t'}">${rs(Math.abs(s.profit))}</b>.</p>
+
       <div class="grid two">
         <div class="card">
           <h3>Cost sheet: ${esc(sku.code)} ${esc(sku.name)} <span class="pill">${esc(sku.source)} · ${inr(U)} units / year</span></h3>
@@ -634,15 +554,39 @@
     const T = res.ccc.textbook;
     const lineRow = (label, vals, cls = '', withTotal = true) => `<tr class="${cls}"><td>${esc(label)}</td>${vals.map((v) => td(v)).join('')}${withTotal ? td(sum(vals)) : '<td></td>'}</tr>`;
     const months = cb.months;
+    const t0 = (x) => (x < 0 ? 'bad' : 'ok');
+    const fold = (key, question, name, body) => `<details class="fold" data-fold="${key}" ${ui.open.has(key) ? 'open' : ''}>
+      <summary><span class="q">${question}</span><span class="n">${name}</span></summary><div class="body">${body}</div></details>`;
+    const gauge = (label, value, text, max, tone, meaning) => `<div class="gauge ${tone}"><span>${label}</span><b>${text}</b>
+      <div class="meter"><i style="width:${value === null || !isFinite(value) ? 0 : Math.max(0, Math.min(100, (value / max) * 100))}%"></i></div><p>${meaning}</p></div>`;
 
     const host = document.getElementById('tab-cash');
     host.innerHTML = `
       <div class="section-head">
-        <div><h2>Component 3: cash budget → books → final accounts → liquidity ratios</h2>
+        <div><h2>Component 3: is the business healthy?</h2>
         <p class="muted">Module 5 cash budget (Apex Traders format), Module 1 journal and ledger, Module 2 final accounts and ratios. ${pill(plan)}</p></div>
       </div>
 
-      <div class="card">
+      <div class="gauges">
+        ${gauge('Current ratio', L.currentRatio, num(L.currentRatio, 2), 4, L.band.tone, 'Rupees we can turn into cash soon, for every rupee we must pay soon. 1.2 to 3 is comfortable.')}
+        ${gauge('Quick ratio', L.quickRatio, num(L.quickRatio, 2), 4, '', 'The same, but without counting stock, because stock has to be sold first.')}
+        ${gauge('Gross margin', L.grossMarginPct, num(L.grossMarginPct, 1) + '%', 100, '', 'Kept from each ₹100 of sales after paying for the goods.')}
+        ${gauge('Net margin', L.netMarginPct, num(L.netMarginPct, 1) + '%', 100, t0(L.netMarginPct), 'Kept from each ₹100 of sales after every expense.')}
+        ${gauge('Stock turnover', T.itr, num(T.itr, 1) + '×', 24, '', 'How many times a year we sell through our stock.')}
+      </div>
+<div class="insight"><b>${esc(L.band.text)}.</b> ${liquidityInsight(res)}</div>
+      <div class="card"><h3>Current ratio and quick ratio by month-end</h3><div class="chart-box"><canvas id="ch-cr"></canvas></div>
+        <p class="small muted">Shaded band 1.2–3 = balanced liquidity (class slide). Gaps mean no current liabilities that month.</p></div>
+      ${fold('ratios', 'How were those scores worked out?', 'Ratio working', `
+          <div class="calc-list">
+            <div class="calc"><span class="name">Current ratio</span><span class="f">CA (stock ${inr(yb.inventory)} + debtors ${inr(yb.debtors)} + cash ${inr(yb.cash)}) ÷ CL (creditors ${inr(yb.creditors)} + overdraft ${inr(yb.od)})</span><span class="r tone-${L.band.tone}">${L.currentRatio === null ? '—' : num(L.currentRatio, 2)}</span></div>
+            <div class="calc"><span class="name">Quick (liquid) ratio</span><span class="f">(${inr(L.ca)} − stock ${inr(L.inventory)}) ÷ ${inr(L.cl)}</span><span class="r">${L.quickRatio === null ? '—' : num(L.quickRatio, 2)}</span></div>
+            <div class="calc"><span class="name">Inventory turnover</span><span class="f">COGS ${inr(res.ccc.cogs)} ÷ avg inventory ${inr(T.avgInv)}</span><span class="r">${num(T.itr, 2)}×</span></div>
+            <div class="calc"><span class="name">Gross profit margin</span><span class="f">${inr(fa.trading.grossProfit)} ÷ ${inr(fa.trading.sales)} × 100</span><span class="r">${num(L.grossMarginPct, 2)}%</span></div>
+            <div class="calc"><span class="name">Net profit margin</span><span class="f">${inr(fa.pl.netProfit)} ÷ ${inr(fa.trading.sales)} × 100</span><span class="r">${num(L.netMarginPct, 2)}%</span></div>
+          </div>
+      `)}
+      ${fold('budget', 'When does money come in and go out?', 'Cash budget', `
         <h3>Cash budget, ${esc(input.company.period)}</h3>
         <p class="small muted">Keeps a minimum balance of ${rs(g.minCash)} by drawing on the overdraft (limit ${rs(g.odLimit)}, interest ${num(g.odRatePct, 2)}% p.a. on the opening overdraft balance). Surplus cash repays the overdraft first. Red cells: overdraft above the sanctioned limit.</p>
         <div class="table-wrap"><table>
@@ -663,16 +607,36 @@
             <tr class="hl"><td>Closing cash balance</td>${months.map((x) => td(x.closing)).join('')}<td></td></tr>
             <tr><td>Overdraft balance (closing)</td>${months.map((x) => td(x.odClosing, 0, x.odClosing > g.odLimit + 0.5 ? 'flag' : '')).join('')}<td></td></tr>
           </tbody></table></div>
-      </div>
-
-      <div class="grid two">
-        <div class="card"><h3>Closing cash and overdraft</h3><div class="chart-box"><canvas id="ch-cash"></canvas></div></div>
-        <div class="card"><h3>Current ratio and quick ratio by month-end</h3><div class="chart-box"><canvas id="ch-cr"></canvas></div>
-          <p class="small muted">Shaded band 1.2–3 = balanced liquidity (class slide). Gaps mean no current liabilities that month.</p></div>
-      </div>
-
-      <div class="grid two">
-        <div class="card">
+        <h4>Closing cash and overdraft</h4><div class="chart-box"><canvas id="ch-cash"></canvas></div>
+      `)}
+      ${fold('journal', 'What happened, in order?', 'Journal', `
+        <p class="small muted">Every event is written twice: what we got (Dr) and what we gave (Cr).</p>
+            <div class="toolbar"><label class="small muted" for="selJM">Journal for</label>
+              <select id="selJM"><option value="all">All months</option><option value="-1" ${ui.journalMonth === '-1' ? 'selected' : ''}>Opening</option>${M.map((m, k) => `<option value="${k}" ${String(k) === ui.journalMonth ? 'selected' : ''}>${m}</option>`).join('')}</select>
+              <span class="small muted">Monthly summary entries, periodic (Trading account) method</span></div>
+            <div class="table-wrap" style="max-height:460px;margin-top:8px"><table class="tt">
+              <thead><tr><th>Month</th><th class="l">Particulars</th><th>Dr (₹)</th><th>Cr (₹)</th></tr></thead>
+              <tbody>${res.journal.filter((j) => ui.journalMonth === 'all' || String(j.month) === ui.journalMonth).map((j) => `
+                ${j.lines.map((l, li) => `<tr><td>${li === 0 ? (j.month < 0 ? 'Open' : M[j.month]) : ''}</td><td class="l">${l.dr ? `${esc(l.acct)} A/c &nbsp;Dr` : `&nbsp;&nbsp;&nbsp;&nbsp;To ${esc(l.acct)} A/c`}</td>${l.dr ? td(l.dr, 2) : '<td></td>'}${l.cr ? td(l.cr, 2) : '<td></td>'}</tr>`).join('')}
+                <tr class="sep"><td></td><td class="l small muted">(Being ${esc(j.narration.charAt(0).toLowerCase() + j.narration.slice(1))})</td><td class="small muted">${inr(j.totalDr, 2)}</td><td class="small muted">${inr(j.totalCr, 2)}</td></tr>`).join('')}
+              </tbody></table></div>
+      `)}
+      ${fold('ledger', 'What happened to each account?', 'Ledger', `
+        <p class="small muted">The journal, sorted into one page per account.</p>
+            <div class="toolbar"><label class="small muted" for="selAcct">Ledger account</label>
+              <select id="selAcct">${res.ledger.names.map((n) => `<option ${n === ui.ledgerAcct ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+            ${ledgerT(res, ui.ledgerAcct)}
+      `)}
+      ${fold('tb', 'Do the books balance?', 'Trial balance', `
+        <p class="small muted">If every entry was written twice, total Dr equals total Cr.</p>
+            <h4>Trial Balance as at 31 March (before closing entries)</h4>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Account</th><th>Dr (₹)</th><th>Cr (₹)</th></tr></thead>
+              <tbody>${res.trialBalance.rows.map((r) => `<tr><td>${esc(r.account)}</td>${r.dr ? td(r.dr, 2) : '<td></td>'}${r.cr ? td(r.cr, 2) : '<td></td>'}</tr>`).join('')}
+              <tr class="total"><td>Total ${Math.abs(res.trialBalance.totalDr - res.trialBalance.totalCr) < 0.5 ? '<span class="good">✓ Dr = Cr</span>' : '<span class="bad-t">✗ not equal</span>'}</td>${td(res.trialBalance.totalDr, 2)}${td(res.trialBalance.totalCr, 2)}</tr></tbody>
+            </table></div>
+      `)}
+      ${fold('pl', 'Did we make money?', 'Trading and Profit & Loss Account', `
           <h3>Trading and Profit &amp; Loss Account for the year ended 31 March</h3>
           ${tAccount('Trading Account', [
             ['To Opening stock', fa.trading.openingStock], ['To Purchases (at landed cost)', fa.trading.purchases],
@@ -691,8 +655,8 @@
             ...(fa.pl.netProfit < 0 ? [['By Net loss (to Capital)', -fa.pl.netProfit, 'res']] : []),
           ])}
           <p class="small muted">Closing stock is valued at weighted-average landed cost and sits outside the trial balance, as taught in class.</p>
-        </div>
-        <div class="card">
+      `)}
+      ${fold('bs', 'What do we own and owe?', 'Balance Sheet', `
           <h3>Balance Sheet as at 31 March</h3>
           ${tAccount('Liabilities | Assets', [
             ['Capital (opening, balancing figure)', res.capital, 'ind'], [`${fa.pl.netProfit >= 0 ? 'Add' : 'Less'}: Net ${fa.pl.netProfit >= 0 ? 'profit' : 'loss'}`, Math.abs(fa.pl.netProfit), 'ind'],
@@ -700,45 +664,7 @@
           ], [
             ['Fixed assets (net of depreciation)', yb.faNet], ['Closing stock', yb.inventory], ['Sundry debtors', yb.debtors], ['Cash at bank', yb.cash],
           ], ['Liabilities', 'Assets'])}
-          <h4>Liquidity and efficiency ratios (31 March)</h4>
-          <div class="calc-list">
-            <div class="calc"><span class="name">Current ratio</span><span class="f">CA (stock ${inr(yb.inventory)} + debtors ${inr(yb.debtors)} + cash ${inr(yb.cash)}) ÷ CL (creditors ${inr(yb.creditors)} + overdraft ${inr(yb.od)})</span><span class="r tone-${L.band.tone}">${L.currentRatio === null ? '—' : num(L.currentRatio, 2)}</span></div>
-            <div class="calc"><span class="name">Quick (liquid) ratio</span><span class="f">(${inr(L.ca)} − stock ${inr(L.inventory)}) ÷ ${inr(L.cl)}</span><span class="r">${L.quickRatio === null ? '—' : num(L.quickRatio, 2)}</span></div>
-            <div class="calc"><span class="name">Inventory turnover</span><span class="f">COGS ${inr(res.ccc.cogs)} ÷ avg inventory ${inr(T.avgInv)}</span><span class="r">${num(T.itr, 2)}×</span></div>
-            <div class="calc"><span class="name">Gross profit margin</span><span class="f">${inr(fa.trading.grossProfit)} ÷ ${inr(fa.trading.sales)} × 100</span><span class="r">${num(L.grossMarginPct, 2)}%</span></div>
-            <div class="calc"><span class="name">Net profit margin</span><span class="f">${inr(fa.pl.netProfit)} ÷ ${inr(fa.trading.sales)} × 100</span><span class="r">${num(L.netMarginPct, 2)}%</span></div>
-          </div>
-          <div class="insight"><b>${esc(L.band.text)}.</b> ${liquidityInsight(res)}</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Books of account (Module 1): journal → ledger → trial balance</h3>
-        <div class="grid two">
-          <div>
-            <div class="toolbar"><label class="small muted" for="selJM">Journal for</label>
-              <select id="selJM"><option value="all">All months</option><option value="-1" ${ui.journalMonth === '-1' ? 'selected' : ''}>Opening</option>${M.map((m, k) => `<option value="${k}" ${String(k) === ui.journalMonth ? 'selected' : ''}>${m}</option>`).join('')}</select>
-              <span class="small muted">Monthly summary entries, periodic (Trading account) method</span></div>
-            <div class="table-wrap" style="max-height:460px;margin-top:8px"><table class="tt">
-              <thead><tr><th>Month</th><th class="l">Particulars</th><th>Dr (₹)</th><th>Cr (₹)</th></tr></thead>
-              <tbody>${res.journal.filter((j) => ui.journalMonth === 'all' || String(j.month) === ui.journalMonth).map((j) => `
-                ${j.lines.map((l, li) => `<tr><td>${li === 0 ? (j.month < 0 ? 'Open' : M[j.month]) : ''}</td><td class="l">${l.dr ? `${esc(l.acct)} A/c &nbsp;Dr` : `&nbsp;&nbsp;&nbsp;&nbsp;To ${esc(l.acct)} A/c`}</td>${l.dr ? td(l.dr, 2) : '<td></td>'}${l.cr ? td(l.cr, 2) : '<td></td>'}</tr>`).join('')}
-                <tr class="sep"><td></td><td class="l small muted">(Being ${esc(j.narration.charAt(0).toLowerCase() + j.narration.slice(1))})</td><td class="small muted">${inr(j.totalDr, 2)}</td><td class="small muted">${inr(j.totalCr, 2)}</td></tr>`).join('')}
-              </tbody></table></div>
-          </div>
-          <div>
-            <div class="toolbar"><label class="small muted" for="selAcct">Ledger account</label>
-              <select id="selAcct">${res.ledger.names.map((n) => `<option ${n === ui.ledgerAcct ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
-            ${ledgerT(res, ui.ledgerAcct)}
-            <h4>Trial Balance as at 31 March (before closing entries)</h4>
-            <div class="table-wrap"><table>
-              <thead><tr><th>Account</th><th>Dr (₹)</th><th>Cr (₹)</th></tr></thead>
-              <tbody>${res.trialBalance.rows.map((r) => `<tr><td>${esc(r.account)}</td>${r.dr ? td(r.dr, 2) : '<td></td>'}${r.cr ? td(r.cr, 2) : '<td></td>'}</tr>`).join('')}
-              <tr class="total"><td>Total ${Math.abs(res.trialBalance.totalDr - res.trialBalance.totalCr) < 0.5 ? '<span class="good">✓ Dr = Cr</span>' : '<span class="bad-t">✗ not equal</span>'}</td>${td(res.trialBalance.totalDr, 2)}${td(res.trialBalance.totalCr, 2)}</tr></tbody>
-            </table></div>
-          </div>
-        </div>
-      </div>`;
+      `)}`;
 
     document.getElementById('selJM').onchange = (e) => { ui.journalMonth = e.target.value; renderCash(); };
     document.getElementById('selAcct').onchange = (e) => { ui.ledgerAcct = e.target.value; renderCash(); };
@@ -988,11 +914,17 @@
     }
   });
 
+  document.addEventListener('toggle', (e) => {
+    const key = e.target.dataset && e.target.dataset.fold;
+    if (key) ui.open[e.target.open ? 'add' : 'delete'](key);
+  }, true);
+
+  window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => renderCurrent());
 
   /* ---------------- boot ---------------- */
   recompute();
   updateHeader();
-  showTab(location.hash.slice(1) || 'dashboard');
+  showTab(location.hash.slice(1) || 'room');
 })();

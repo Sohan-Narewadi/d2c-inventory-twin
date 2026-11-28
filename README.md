@@ -9,6 +9,12 @@ A browser-based "digital twin" of a direct-to-consumer (D2C) sneaker and apparel
 through to inventory, debtor and creditor days, the Cash Conversion Cycle, a landed cost sheet per SKU, a 12-month
 cash budget, double-entry books, final accounts and liquidity ratios. Every figure shows its working.
 
+## Start here
+
+The **Control room** answers four questions for any month: how much stock we have, how much money is stuck in it, how
+much profit we are making, and whether we have enough cash. Move the month slider or press Play, and switch the purchase
+plan at the top. The tabs under "Show the working" hold the accounting.
+
 ## Required scope → where it is in the tool
 
 | # | Required scope | Tab | Syllabus |
@@ -93,9 +99,10 @@ js/engine.js          pure accounting engine: landed cost, purchase budget, stoc
                       debtors/creditors, CCC, cash budget, journal, ledger, trial balance,
                       final accounts, ratios, verification cases (runs in browser and Node)
 js/data.js            sample scenario (StrideKart, FY 2026-27)
+js/room.js            control room: four questions, cash cycle, shelves, year strip
 js/app.js             UI: inputs with validation, tables showing working, charts
 js/vendor/            Chart.js 4.4.1 (MIT)
-tests/engine.test.js  unit tests (node --test)
+tests/                unit tests (node --test)
 ```
 
 ## Team
