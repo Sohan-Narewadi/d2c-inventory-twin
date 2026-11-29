@@ -3,7 +3,8 @@
 **FCA IA2 · Project 20** · Finance and Cost Accounting (216U50C501) · TY B.Tech CSBS, KJSSE
 Modules **M1 + M2 + M3 + M5** · Course outcomes **CO1–CO4**
 
-**Live tool:** https://sohan-narewadi.github.io/d2c-inventory-twin/
+**Live tool:** https://d2c-inventory-twin.vercel.app
+(also at https://sohan-narewadi.github.io/d2c-inventory-twin/)
 
 A browser-based "digital twin" of a direct-to-consumer (D2C) sneaker and apparel brand. Purchase and sales orders flow
 through to inventory, debtor and creditor days, the Cash Conversion Cycle, a landed cost sheet per SKU, a 12-month
@@ -112,10 +113,10 @@ tests/                unit tests (node --test)
 
 | Name | Roll no. |
 |---|---|
-| _to be filled_ | |
-| _to be filled_ | |
-| _to be filled_ | |
-| _to be filled_ | |
+| Radhesh | _to be filled_ |
+| Sohan | _to be filled_ |
+| Aarohi | _to be filled_ |
+| Shreya | _to be filled_ |
 
 ## Declaration of AI assistance
 

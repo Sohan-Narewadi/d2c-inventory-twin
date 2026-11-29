@@ -1,0 +1,7 @@
+docs
+tests
+.github
+.claude
+.playwright-mcp
+*.md
+.env.example
