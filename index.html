@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>D2C Inventory Twin</title>
-  <meta name="description" content="D2C Inventory Twin: order flow to Cash Conversion Cycle, landed cost sheet per SKU, cash budget and liquidity ratios. FCA IA2 Project 20.">
+  <meta name="description" content="D2C Inventory Twin: order flow to Cash Conversion Cycle, cost per item, cash budget and liquidity ratios.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M7 21h18M9 21V13l7-4 7 4v8' stroke='white' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -27,20 +27,23 @@
   </header>
 
   <nav class="tabs" id="tabs" aria-label="Sections">
-    <a href="#dashboard" data-tab="dashboard">Dashboard</a>
-    <a href="#inputs" data-tab="inputs">Inputs</a>
-    <a href="#flow" data-tab="flow"><b>1</b> Order flow &amp; CCC</a>
-    <a href="#cost" data-tab="cost"><b>2</b> Landed cost sheet</a>
-    <a href="#cash" data-tab="cash"><b>3</b> Cash budget &amp; ratios</a>
-    <a href="#twin" data-tab="twin">Festive twin</a>
-    <a href="#checks" data-tab="checks">Textbook checks</a>
+    <a href="#home" data-tab="home"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+    <a href="#room" data-tab="room"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"/></svg>Dashboard</a>
+    <span class="group">Explore</span>
+    <a href="#flow" data-tab="flow">Cash cycle</a>
+    <a href="#cost" data-tab="cost">Cost per item</a>
+    <a href="#cash" data-tab="cash">Cash and accounts</a>
+    <a href="#twin" data-tab="twin">Festive plan</a>
+    <a href="#checks" data-tab="checks">Proof</a>
+    <a href="#inputs" data-tab="inputs" class="push"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/></svg>Your numbers</a>
   </nav>
 
   <div id="errorBanner" class="banner bad" hidden></div>
   <div id="warnBanner" class="banner warn" hidden></div>
 
   <main>
-    <section id="tab-dashboard" class="tab"></section>
+    <section id="tab-home" class="tab"></section>
+    <section id="tab-room" class="tab" hidden></section>
     <section id="tab-inputs" class="tab" hidden></section>
     <section id="tab-flow" class="tab" hidden></section>
     <section id="tab-cost" class="tab" hidden></section>
@@ -50,12 +53,14 @@
   </main>
 
   <footer class="foot">
-    FCA IA2 · Project 20 · D2C Inventory Twin · Modules M1 + M2 + M3 + M5 · CO1–CO4 · All amounts in ₹, excluding GST · Sample company is fictional
+    D2C Inventory Twin · All amounts in ₹, excluding GST · Sample company is fictional
   </footer>
 
-  <script src="js/vendor/chart.umd.min.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/landing.js"></script>
+  <script src="js/screens.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

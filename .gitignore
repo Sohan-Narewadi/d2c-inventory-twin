@@ -2,3 +2,13 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+
+# from project template
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.playwright-mcp/
+
+.vercel

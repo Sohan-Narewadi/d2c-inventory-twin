@@ -3,20 +3,29 @@
 **FCA IA2 · Project 20** · Finance and Cost Accounting (216U50C501) · TY B.Tech CSBS, KJSSE
 Modules **M1 + M2 + M3 + M5** · Course outcomes **CO1–CO4**
 
-**Live tool:** https://sohan-narewadi.github.io/d2c-inventory-twin/
+**Live tool:** https://d2c-inventory-twin.vercel.app
+(also at https://sohan-narewadi.github.io/d2c-inventory-twin/)
 
 A browser-based "digital twin" of a direct-to-consumer (D2C) sneaker and apparel brand. Purchase and sales orders flow
 through to inventory, debtor and creditor days, the Cash Conversion Cycle, a landed cost sheet per SKU, a 12-month
 cash budget, double-entry books, final accounts and liquidity ratios. Every figure shows its working.
 
+## Start here
+
+The **home page** shows a live mini dashboard, the year in four numbers, the cash cycle as a scroll story, an order
+game (find a festive buying plan that earns more without breaking the overdraft limit) and a card for each screen.
+
+The **Dashboard** shows any month at a glance: sales, profit, money in stock, cash, borrowing against the bank limit,
+the cash loop and each product. Pick a month or press Play, and switch the purchase plan at the top. The tabs under "Show the working" hold the accounting.
+
 ## Required scope → where it is in the tool
 
 | # | Required scope | Tab | Syllabus |
 |---|---|---|---|
-| 1 | Order flow to inventory, debtor and creditor days and the Cash Conversion Cycle | **1 Order flow & CCC** | M5 purchase budget, M2 activity ratios, M1 CCC |
-| 2 | Landed cost sheet per SKU | **2 Landed cost sheet** | M3 cost elements, cost sheet, allocation / apportionment / absorption |
-| 3 | Cash budget and liquidity ratios | **3 Cash budget & ratios** | M5 cash budget, M1 journal → ledger → trial balance, M2 final accounts & ratios |
-| ★ | Demo: a bigger festive order looks cheaper per unit, but causes a cash crunch | **Festive twin** | all of the above |
+| 1 | Order flow to inventory, debtor and creditor days and the Cash Conversion Cycle | **Cash cycle** | M5 purchase budget, M2 activity ratios, M1 CCC |
+| 2 | Landed cost sheet per SKU | **Cost per item** | M3 cost elements, cost sheet, allocation / apportionment / absorption |
+| 3 | Cash budget and liquidity ratios | **Cash and accounts** | M5 cash budget, M1 journal → ledger → trial balance, M2 final accounts & ratios |
+| ★ | Demo: a bigger festive order looks cheaper per unit, but causes a cash crunch | **Festive plan** | all of the above |
 
 ### How the components link (output of one feeds the next)
 
@@ -39,7 +48,7 @@ Demand (sales budget) ──► Purchase budget = Sales + Desired closing − Op
 
 ## Accounting verification
 
-The **Textbook checks** tab recomputes these with the same engine functions the twin uses:
+The **Proof** tab recomputes these with the same engine functions the twin uses:
 
 | Case | Source | Result |
 |---|---|---|
@@ -76,7 +85,7 @@ No install or build. Either open the live link above, or:
 python -m http.server 8000      # then open http://localhost:8000
 ```
 
-Opening `index.html` directly from disk also works. Chart.js is bundled in `js/vendor/`, so the tool runs offline.
+Opening `index.html` directly from disk also works. There are no libraries, so the tool runs offline.
 
 Run the unit tests (Node 18+):
 
@@ -93,19 +102,21 @@ js/engine.js          pure accounting engine: landed cost, purchase budget, stoc
                       debtors/creditors, CCC, cash budget, journal, ledger, trial balance,
                       final accounts, ratios, verification cases (runs in browser and Node)
 js/data.js            sample scenario (StrideKart, FY 2026-27)
-js/app.js             UI: inputs with validation, tables showing working, charts
-js/vendor/            Chart.js 4.4.1 (MIT)
-tests/engine.test.js  unit tests (node --test)
+js/landing.js         home page: particle cash loop, order game, how to use
+js/room.js            dashboard: stat tiles, money chart, product bubbles, cash gauge, cash loop
+js/screens.js         working screens: question cards, charts, what-if sliders
+js/app.js             state, navigation and the detailed input tables
+tests/                unit tests (node --test)
 ```
 
 ## Team
 
 | Name | Roll no. |
 |---|---|
-| _to be filled_ | |
-| _to be filled_ | |
-| _to be filled_ | |
-| _to be filled_ | |
+| Radhesh | _to be filled_ |
+| Sohan | _to be filled_ |
+| Aarohi | _to be filled_ |
+| Shreya | _to be filled_ |
 
 ## Declaration of AI assistance
 
